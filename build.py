@@ -17,7 +17,7 @@ import re
 import sys
 from html import escape
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import yaml
 
@@ -453,6 +453,31 @@ def seccion_fallas(modelo, cfg):
 </section>"""
 
 
+def origen(url):
+    """Los sitios de Agua y Drenaje y del Gobierno de NL son fuente oficial; el resto, prensa."""
+    return "oficial" if urlsplit(url).netloc.endswith(("sadm.gob.mx", "nl.gob.mx")) else "prensa"
+
+
+def enumerar(palabras, ultimo=" y "):
+    return palabras[0] if len(palabras) == 1 else ", ".join(palabras[:-1]) + ultimo + palabras[-1]
+
+
+def huecos_actuales(modelo):
+    """Limitaciones que salen de los datos, para que no queden viejas al actualizar."""
+    def hay(mes, columna):
+        return bool(modelo["por_mes"].get(mes, {}).get(columna))
+
+    sin_boletin = [nombre_mes(m).lower() for m in modelo["meses"] if not any(hay(m, c) for c in CIFRAS)]
+    solo_agua = [nombre_mes(m).lower() for m in modelo["meses"]
+                 if hay(m, "fugas_agua_potable") and not hay(m, "reportes_drenaje")]
+    textos = []
+    if sin_boletin:
+        textos.append(f"A la fecha de corte no localizamos boletín de {enumerar(sin_boletin, ' ni ')}.")
+    if solo_agua:
+        textos.append(f"En {enumerar(solo_agua)} solo hay cifra mensual de fugas de agua potable.")
+    return textos
+
+
 def municipios_de(evento):
     """Nombres sin aclaraciones: 'Escobedo (parte)' -> 'Escobedo'."""
     return [re.sub(r"\s*\(.*?\)", "", m).strip() for m in evento["municipios"].split(";") if m.strip()]
@@ -472,9 +497,8 @@ def seccion_cortes(modelo, cfg):
             colonias = f"{prefijo}{miles(int(e['num_colonias']))} colonias"
         else:
             colonias = f"número de colonias: {SIN_DATO}"
-        fuentes = [liga(e["fuente_url"], e["fuente_titulo"], f"fuente de {e['tipo_fuente']}")]
-        if e["fuente2_url"]:
-            fuentes.append(liga(e["fuente2_url"], e["fuente2_titulo"], "segunda fuente"))
+        fuentes = [f'{liga(url, titulo, "fuente " + origen(url))} ({origen(url)})'
+                   for url, titulo in ((e["fuente_url"], e["fuente_titulo"]), (e["fuente2_url"], e["fuente2_titulo"])) if url]
         lista = (f'<details><summary>Colonias publicadas</summary><p class="chico">{escape(e["colonias_lista"])}</p></details>'
                  if e["colonias_lista"] else "")
         nota = f'<p class="chico">{escape(e["nota_publica"])}</p>' if e["nota_publica"] else ""
@@ -483,7 +507,7 @@ def seccion_cortes(modelo, cfg):
       <p class="fecha"><time datetime="{e['fecha_inicio']}">{fecha}</time> <span class="etiqueta">{TIPOS_EVENTO[e['tipo']]}</span></p>
       <p><b>{escape(e['municipios'].replace(';', ','))}</b> · {colonias}</p>
       <p>{escape(e['causa'])}</p>{nota}{lista}
-      <p class="chico">Fuentes ({e['tipo_fuente']}): {" · ".join(fuentes)}</p>
+      <p class="chico">Fuentes: {" · ".join(fuentes)}</p>
     </li>""")
     return f"""
 <section id="cortes" aria-labelledby="t-cortes">
@@ -737,7 +761,7 @@ def renderizar(modelo, cfg, hoy):
                      modelo["publicas"]["contexto_drenaje_rqp"]),
     ])
     como_leer = "".join(f"<li>{escape(t)}</li>" for t in cfg["como_leer"])
-    limitaciones = "".join(f"<li>{escape(t)}</li>" for t in cfg["limitaciones"])
+    limitaciones = "".join(f"<li>{escape(t)}</li>" for t in huecos_actuales(modelo) + cfg["limitaciones"])
     contacto = ""
     if cfg.get("contacto_texto") and es_url(cfg.get("contacto_url")):
         contacto = f'<p>Contacto del proyecto: {liga(cfg["contacto_url"], cfg["contacto_texto"], "cuenta del proyecto")}</p>'

@@ -4,13 +4,13 @@
 titulo: "Agua en la Zona Metropolitana de Monterrey"
 subtitulo: "Reportes atendidos, tipo de fallas y cortes de agua en 2026, con datos públicos"
 fecha_corte: "2026-12-08"     # fecha de la última consulta de las fuentes
-version: "1.0"
+version: "1.0.1"
 
 anio: 2026
 mes_inicial: "2026-01"
 mes_final: "2026-11"          # último mes terminado a la fecha de corte
 
-url_proyecto: ""              # se llena al publicar
+url_proyecto: "https://ethanjrdz.github.io/sac-tablero/"
 contacto_texto: ""            # nombre de la cuenta del proyecto (sin datos personales)
 contacto_url: ""
 
@@ -48,9 +48,11 @@ como_leer:                    # exactamente 5 líneas
 
 limitaciones:
   - "Proyecto ciudadano: no sustituye los avisos ni los canales de reporte de Agua y Drenaje."
-  - "Los boletines son totales mensuales; no permiten ver fugas por colonia."
+  - "No es información en tiempo real: refleja lo consultado hasta la fecha de corte."
+  - "Los boletines son totales por mes o trimestre; no permiten ver fugas por colonia."
   - "Puede haber meses sin boletín público y cifras que la fuente no desglosa."
   - "Parte de las cifras viene de prensa que cita a AyD; cada dato lo indica."
+  - "Algunos totales y porcentajes los calculamos a partir de las cifras publicadas; van marcados."
   - "Las cifras sobre atención son las que publica AyD de su propio servicio; este proyecto no las audita."
   - "La lista de cortes no es un censo: no sirve para comparar municipios ni meses."
   - "Los cortes programados vienen del aviso previo; no se verificó después su ejecución."

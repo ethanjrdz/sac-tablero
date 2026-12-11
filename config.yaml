@@ -1,0 +1,57 @@
+# Configuración del tablero. Cambiar estos valores no requiere tocar código.
+# Después de cualquier cambio: python build.py --check  y luego  python build.py
+
+titulo: "Agua en la Zona Metropolitana de Monterrey"
+subtitulo: "Reportes atendidos, tipo de fallas y cortes de agua en 2026, con datos públicos"
+fecha_corte: "2026-12-08"     # fecha de la última consulta de las fuentes
+version: "1.0"
+
+anio: 2026
+mes_inicial: "2026-01"
+mes_final: "2026-11"          # último mes terminado a la fecha de corte
+
+url_proyecto: ""              # se llena al publicar
+contacto_texto: ""            # nombre de la cuenta del proyecto (sin datos personales)
+contacto_url: ""
+
+indicadores:
+  reportes_por_mes: true
+  resueltos_48h: true
+  tipo_de_falla: true
+  linea_de_cortes: true
+  contexto_historico: true
+
+# Criterio para el reporte de cobertura de "--check"
+umbrales:
+  meses_suficiente: 6         # meses con dato para considerarlo suficiente
+  meses_parcial: 4
+  eventos_meta: 8             # meta aprobada
+
+colores:                      # validados para daltonismo y contraste sobre blanco
+  agua_potable: "#1f6fc9"
+  drenaje: "#c4590f"
+  banqueta: "#4a3aa8"
+  medidor: "#a87b00"
+  calle: "#00987a"
+  contexto: "#5f6b7a"
+
+chartjs:                      # versión fija con huella de integridad
+  url: "https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"
+  integridad: "sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ"
+
+como_leer:                    # exactamente 5 líneas
+  - "Las cifras son reportes que Agua y Drenaje (AyD) informa haber atendido; no miden todas las fugas que existen."
+  - "“Sin dato publicado” significa que no localizamos la cifra. No significa cero."
+  - "Cada dato dice si su fuente es oficial (AyD) o de prensa; toca la liga para revisarla."
+  - "El total de enero a marzo va aparte: son los mismos meses, así que no se suma."
+  - "Los cortes son una muestra documentada, no la lista completa."
+
+limitaciones:
+  - "Proyecto ciudadano: no sustituye los avisos ni los canales de reporte de Agua y Drenaje."
+  - "Los boletines son totales mensuales; no permiten ver fugas por colonia."
+  - "Puede haber meses sin boletín público y cifras que la fuente no desglosa."
+  - "Parte de las cifras viene de prensa que cita a AyD; cada dato lo indica."
+  - "Las cifras sobre atención son las que publica AyD de su propio servicio; este proyecto no las audita."
+  - "La lista de cortes no es un censo: no sirve para comparar municipios ni meses."
+  - "Los cortes programados vienen del aviso previo; no se verificó después su ejecución."
+  - "El contexto 2019–2025 es de otra fuente y otra definición: no se compara con las cifras de 2026."

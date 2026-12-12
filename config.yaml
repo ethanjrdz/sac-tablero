@@ -4,15 +4,15 @@
 titulo: "Agua en la Zona Metropolitana de Monterrey"
 subtitulo: "Reportes atendidos, tipo de fallas y cortes de agua en 2026, con datos públicos"
 fecha_corte: "2026-12-11"     # fecha de la última consulta de las fuentes
-version: "1.0.2"
+version: "1.0.3"
 
 anio: 2026
 mes_inicial: "2026-01"
 mes_final: "2026-11"          # último mes terminado a la fecha de corte
 
 url_proyecto: "https://ethanjrdz.github.io/sac-tablero/"
-contacto_texto: ""            # nombre de la cuenta del proyecto (sin datos personales)
-contacto_url: ""
+contacto_texto: "@anticontingencia"            # nombre de la cuenta del proyecto (sin datos personales)
+contacto_url: "https://www.instagram.com/anticontingencia/"
 
 indicadores:
   reportes_por_mes: true

@@ -3,8 +3,8 @@
 
 titulo: "Agua en la Zona Metropolitana de Monterrey"
 subtitulo: "Reportes atendidos, tipo de fallas y cortes de agua en 2026, con datos públicos"
-fecha_corte: "2026-12-08"     # fecha de la última consulta de las fuentes
-version: "1.0.1"
+fecha_corte: "2026-12-11"     # fecha de la última consulta de las fuentes
+version: "1.0.2"
 
 anio: 2026
 mes_inicial: "2026-01"

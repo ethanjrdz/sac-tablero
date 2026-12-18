@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Reportes atendidos, tipo de fallas y cortes de agua en 2026, con datos públicos. Proyecto ciudadano de datos públicos; no es sitio oficial.">
-<meta name="huella-datos" content="c9c6549e72c86dd6">
+<meta name="huella-datos" content="3a56ccc3b850fed1">
 <link rel="icon" href="data:,">
 <title>Agua en la Zona Metropolitana de Monterrey</title>
 <style>
-:root{color-scheme:light;--texto:#1a1a1a;--suave:#555;--linea:#d9d9d6;--fondo:#f6f6f4;--tarjeta:#fff;--liga:#1559a8}
+:root{color-scheme:light;--acento:#0e3d7e;--texto:#1a1a1a;--suave:#555;--linea:#d9d9d6;--fondo:#f6f6f4;--tarjeta:#fff;--liga:#1559a8}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -16,7 +16,7 @@ header,main,footer{max-width:760px;margin:0 auto;padding:16px}
 h1{font-size:1.6rem;line-height:1.2;margin:8px 0}
 h2{font-size:1.25rem;line-height:1.3;margin:0 0 4px}
 h3{font-size:1rem;margin:16px 0 8px}
-section{background:var(--tarjeta);border:1px solid var(--linea);border-radius:12px;padding:16px;margin-bottom:16px}
+section{background:var(--tarjeta);border:1px solid var(--linea);border-top:4px solid var(--acento);border-radius:12px;padding:16px;margin-bottom:16px}
 a{color:var(--liga);overflow-wrap:anywhere}
 :focus-visible{outline:3px solid var(--liga);outline-offset:2px}
 .aviso{border:2px solid var(--texto);border-radius:8px;padding:8px 12px;font-weight:600;background:#fff}
@@ -54,23 +54,43 @@ select{font:inherit;padding:10px;width:100%;max-width:320px;border:1px solid var
 .evento::before{content:"";position:absolute;left:-23px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--suave);border:2px solid #fff}
 .evento p{margin:4px 0}
 .fecha{font-weight:700}
-.contexto{border-style:dashed;border-width:2px}
+.contexto{border-style:dashed;border-width:2px;border-top-color:var(--suave)}
 .boton{display:inline-block;border:1px solid var(--liga);border-radius:8px;padding:10px 14px;margin:0 8px 8px 0;background:#fff}
 footer{color:var(--suave);font-size:.875rem;padding-bottom:40px}
+header.banda{max-width:none;padding:0;background:var(--acento);color:#fff}
+.interior{max-width:760px;margin:0 auto;padding:16px 16px 20px}
+.banda .aviso{border-color:#fff;color:var(--texto)}
+.banda h1{font-size:1.9rem;line-height:1.12;font-weight:800;letter-spacing:-.01em;margin:14px 0 6px}
+.banda .subtitulo{color:#e6f0fc;font-size:1.05rem;margin:0 0 4px}
+.banda .version{color:#cce3fd;margin:4px 0 12px}
+.banda nav ul{margin:0}
+.banda nav a{border-color:#cce3fd}
+section.cifras{background:none;border:0;border-radius:0;padding:0}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tarjetas{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;list-style:none;padding:0;margin:0}
+.tarjetas a{display:flex;flex-direction:column;gap:2px;height:100%;background:#fff;border:1px solid var(--linea);border-top:4px solid var(--acento);border-radius:10px;padding:12px;text-decoration:none;color:var(--texto)}
+.etq{font-size:.82rem;font-weight:600;color:var(--suave)}
+.val{font-size:1.9rem;font-weight:800;line-height:1.1;color:var(--acento)}
+.sub{font-size:.8rem;color:var(--suave)}
+ol.leer{list-style:none;counter-reset:paso;padding:0;margin:8px 0 0}
+ol.leer li{counter-increment:paso;position:relative;padding-left:36px;margin-bottom:10px}
+ol.leer li::before{content:counter(paso);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--acento);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+@media (min-width:640px){.tarjetas{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
-<header>
+<header class="banda"><div class="interior">
   <p class="aviso">Proyecto ciudadano de datos públicos; no es sitio oficial</p>
   <h1>Agua en la Zona Metropolitana de Monterrey</h1>
-  <p>Reportes atendidos, tipo de fallas y cortes de agua en 2026, con datos públicos.</p>
-  <p class="chico">Versión 1.0.4 · Datos con corte al 15 de diciembre de 2026</p>
+  <p class="subtitulo">Reportes atendidos, tipo de fallas y cortes de agua en 2026, con datos públicos.</p>
+  <p class="chico version">Versión 1.1 · Datos con corte al 15 de diciembre de 2026</p>
   <nav aria-label="Secciones"><ul><li><a href="#reportes">Reportes</a></li><li><a href="#resueltos">48 horas</a></li><li><a href="#fallas">Tipo de falla</a></li><li><a href="#cortes">Cortes</a></li><li><a href="#contexto">Historia</a></li></ul></nav>
-</header>
+</div></header>
 <main>
+<section class="cifras" aria-labelledby="t-cifras"><h2 id="t-cifras" class="oculto">Cifras clave</h2><ul class="tarjetas"><li><a href="#reportes"><span class="etq">Reportes en noviembre</span><span class="val">19,613</span><span class="sub">agua potable y drenaje · fuente prensa</span></a></li><li><a href="#cortes"><span class="etq">Cortes y fallas documentados</span><span class="val">14</span><span class="sub">una muestra, no un censo</span></a></li><li><a href="#resueltos"><span class="etq">Resueltos en 48 horas</span><span class="val">98%</span><span class="sub">según AyD en abril, mayo y agosto; solo 3 de 11 meses con dato</span></a></li><li><a href="#reportes"><span class="etq">Meses sin boletín localizado</span><span class="val">1</span><span class="sub">octubre</span></a></li></ul></section>
 <section aria-labelledby="t-leer">
   <h2 id="t-leer">Cómo leer</h2>
-  <ol><li>Las cifras son reportes que Agua y Drenaje (AyD) informa haber atendido; no miden todas las fugas que existen.</li><li>“Sin dato publicado” significa que no localizamos la cifra. No significa cero.</li><li>Cada dato dice si su fuente es oficial (AyD) o de prensa; toca la liga para revisarla.</li><li>El total de enero a marzo va aparte: son los mismos meses, así que no se suma.</li><li>Los cortes son una muestra documentada, no la lista completa.</li></ol>
+  <ol class="leer"><li>Las cifras son reportes que Agua y Drenaje (AyD) informa haber atendido; no miden todas las fugas que existen.</li><li>“Sin dato publicado” significa que no localizamos la cifra. No significa cero.</li><li>Cada dato dice si su fuente es oficial (AyD) o de prensa; toca la liga para revisarla.</li><li>El total de enero a marzo va aparte: son los mismos meses, así que no se suma.</li><li>Los cortes son una muestra documentada, no la lista completa.</li></ol>
 </section>
 
 <section id="reportes" aria-labelledby="t-reportes">
@@ -225,7 +245,7 @@ footer{color:var(--suave);font-size:.875rem;padding-bottom:40px}
 </main>
 <footer>
   <p>Proyecto ciudadano de datos públicos; no es sitio oficial.</p>
-  <p>Versión 1.0.4 · Datos con corte al 15 de diciembre de 2026 · Página generada el 15 de diciembre de 2026</p>
+  <p>Versión 1.1 · Datos con corte al 15 de diciembre de 2026 · Página generada el 17 de diciembre de 2026</p>
   <p>Contacto del proyecto: <a href="https://www.instagram.com/anticontingencia/" target="_blank" rel="noopener" title="cuenta del proyecto" aria-label="@anticontingencia: cuenta del proyecto">@anticontingencia</a></p>
   <p><b>#SOYVOLUNTARIOCEFODEH</b></p>
 </footer>

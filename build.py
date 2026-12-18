@@ -589,7 +589,7 @@ def huella(modelo, cfg):
 
 
 CSS = """
-:root{color-scheme:light;--texto:#1a1a1a;--suave:#555;--linea:#d9d9d6;--fondo:#f6f6f4;--tarjeta:#fff;--liga:#1559a8}
+:root{color-scheme:light;--acento:#0e3d7e;--texto:#1a1a1a;--suave:#555;--linea:#d9d9d6;--fondo:#f6f6f4;--tarjeta:#fff;--liga:#1559a8}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -597,7 +597,7 @@ header,main,footer{max-width:760px;margin:0 auto;padding:16px}
 h1{font-size:1.6rem;line-height:1.2;margin:8px 0}
 h2{font-size:1.25rem;line-height:1.3;margin:0 0 4px}
 h3{font-size:1rem;margin:16px 0 8px}
-section{background:var(--tarjeta);border:1px solid var(--linea);border-radius:12px;padding:16px;margin-bottom:16px}
+section{background:var(--tarjeta);border:1px solid var(--linea);border-top:4px solid var(--acento);border-radius:12px;padding:16px;margin-bottom:16px}
 a{color:var(--liga);overflow-wrap:anywhere}
 :focus-visible{outline:3px solid var(--liga);outline-offset:2px}
 .aviso{border:2px solid var(--texto);border-radius:8px;padding:8px 12px;font-weight:600;background:#fff}
@@ -635,9 +635,28 @@ select{font:inherit;padding:10px;width:100%;max-width:320px;border:1px solid var
 .evento::before{content:"";position:absolute;left:-23px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--suave);border:2px solid #fff}
 .evento p{margin:4px 0}
 .fecha{font-weight:700}
-.contexto{border-style:dashed;border-width:2px}
+.contexto{border-style:dashed;border-width:2px;border-top-color:var(--suave)}
 .boton{display:inline-block;border:1px solid var(--liga);border-radius:8px;padding:10px 14px;margin:0 8px 8px 0;background:#fff}
 footer{color:var(--suave);font-size:.875rem;padding-bottom:40px}
+header.banda{max-width:none;padding:0;background:var(--acento);color:#fff}
+.interior{max-width:760px;margin:0 auto;padding:16px 16px 20px}
+.banda .aviso{border-color:#fff;color:var(--texto)}
+.banda h1{font-size:1.9rem;line-height:1.12;font-weight:800;letter-spacing:-.01em;margin:14px 0 6px}
+.banda .subtitulo{color:#e6f0fc;font-size:1.05rem;margin:0 0 4px}
+.banda .version{color:#cce3fd;margin:4px 0 12px}
+.banda nav ul{margin:0}
+.banda nav a{border-color:#cce3fd}
+section.cifras{background:none;border:0;border-radius:0;padding:0}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tarjetas{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;list-style:none;padding:0;margin:0}
+.tarjetas a{display:flex;flex-direction:column;gap:2px;height:100%;background:#fff;border:1px solid var(--linea);border-top:4px solid var(--acento);border-radius:10px;padding:12px;text-decoration:none;color:var(--texto)}
+.etq{font-size:.82rem;font-weight:600;color:var(--suave)}
+.val{font-size:1.9rem;font-weight:800;line-height:1.1;color:var(--acento)}
+.sub{font-size:.8rem;color:var(--suave)}
+ol.leer{list-style:none;counter-reset:paso;padding:0;margin:8px 0 0}
+ol.leer li{counter-increment:paso;position:relative;padding-left:36px;margin-bottom:10px}
+ol.leer li::before{content:counter(paso);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--acento);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+@media (min-width:640px){.tarjetas{grid-template-columns:repeat(4,1fr)}}
 """
 
 JS = """
@@ -744,6 +763,30 @@ JS = """
 """
 
 
+def cifras_clave(modelo, cfg):
+    """Cuatro cifras de un vistazo, calculadas de las mismas filas verificadas que el resto del tablero."""
+    por_mes, meses = modelo["por_mes"], modelo["meses"]
+    fichas = []
+    con_total = [m for m in meses if por_mes.get(m, {}).get("total_reportes")]
+    if con_total:
+        r = por_mes[con_total[-1]]
+        fichas.append((f"Reportes en {nombre_mes(con_total[-1]).lower()}", miles(numero(r["total_reportes"])),
+                       f"agua potable y drenaje · fuente {r['tipo_fuente']}", "reportes"))
+    fichas.append(("Cortes y fallas documentados", miles(len(modelo["eventos"])), "una muestra, no un censo", "cortes"))
+    pcts = [(m, numero(por_mes[m]["pct_resuelto_48h"])) for m in meses if por_mes.get(m, {}).get("pct_resuelto_48h")]
+    if pcts:
+        valores = {v for _, v in pcts}
+        valor = porcentaje(valores.pop()) if len(valores) == 1 else f"{porcentaje(min(valores))} a {porcentaje(max(valores))}"
+        fichas.append(("Resueltos en 48 horas", valor,
+                       f"según AyD en {enumerar([nombre_mes(m).lower() for m, _ in pcts])}; solo {len(pcts)} de {len(meses)} meses con dato", "resueltos"))
+    sin = [nombre_mes(m).lower() for m in meses if not any(por_mes.get(m, {}).get(c) for c in CIFRAS)]
+    fichas.append(("Meses sin boletín localizado", str(len(sin)), enumerar(sin) if sin else "ninguno", "reportes"))
+    tarjetas = "".join(f'<li><a href="#{ancla}"><span class="etq">{escape(e)}</span><span class="val">{escape(v)}</span>'
+                       f'<span class="sub">{escape(s)}</span></a></li>' for e, v, s, ancla in fichas)
+    return (f'<section class="cifras" aria-labelledby="t-cifras"><h2 id="t-cifras" class="oculto">Cifras clave</h2>'
+            f'<ul class="tarjetas">{tarjetas}</ul></section>')
+
+
 def renderizar(modelo, cfg, hoy):
     activos = cfg["indicadores"]
     secciones = [("reportes_por_mes", "reportes", "Reportes", seccion_reportes),
@@ -761,6 +804,7 @@ def renderizar(modelo, cfg, hoy):
                      modelo["publicas"]["contexto_drenaje_rqp"]),
     ])
     como_leer = "".join(f"<li>{escape(t)}</li>" for t in cfg["como_leer"])
+    cifras = cifras_clave(modelo, cfg)
     limitaciones = "".join(f"<li>{escape(t)}</li>" for t in huecos_actuales(modelo) + cfg["limitaciones"])
     contacto = ""
     if cfg.get("contacto_texto") and es_url(cfg.get("contacto_url")):
@@ -780,17 +824,18 @@ def renderizar(modelo, cfg, hoy):
 <style>{CSS}</style>
 </head>
 <body>
-<header>
+<header class="banda"><div class="interior">
   <p class="aviso">{AVISO}</p>
   <h1>{escape(cfg['titulo'])}</h1>
-  <p>{escape(cfg['subtitulo'])}.</p>
-  <p class="chico">{version}</p>
+  <p class="subtitulo">{escape(cfg['subtitulo'])}.</p>
+  <p class="chico version">{version}</p>
   <nav aria-label="Secciones"><ul>{menu}</ul></nav>
-</header>
+</div></header>
 <main>
+{cifras}
 <section aria-labelledby="t-leer">
   <h2 id="t-leer">Cómo leer</h2>
-  <ol>{como_leer}</ol>
+  <ol class="leer">{como_leer}</ol>
 </section>
 {cuerpo}
 <section aria-labelledby="t-limites">
